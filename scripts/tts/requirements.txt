@@ -1,0 +1,14 @@
+# Offline render pipeline only (never shipped in the app). Python 3.11+.
+torch>=2.4
+torchaudio>=2.4
+vox-tts>=0.19.5          # Qwen3-TTS runtime (Apache-2.0); convert weights with `python -m vox build`
+piper-tts>=1.3
+faster-whisper>=1.1
+resemblyzer              # needs webrtcvad-wheels on Python 3.13
+webrtcvad-wheels
+opencc-python-reimplemented
+num2words
+soundfile
+numpy
+# Seed-VC v1 (GPL-3.0): git clone https://github.com/Plachtaa/seed-vc and set SEED_VC_DIR;
+# its deps: transformers==4.46.3 librosa munch einops pyyaml scipy descript-audio-codec

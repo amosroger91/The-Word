@@ -1,0 +1,4 @@
+{
+  "male":   {"clone": "male_ref.wav",   "clone_text": "Exact transcript of male_ref.wav", "vc": "male_vcref30.wav",   "similarity": "male_full.wav"},
+  "female": {"clone": "female_ref.wav", "clone_text": "Exact transcript of female_ref.wav", "vc": "female_vcref29.wav", "similarity": "female_full.wav"}
+}

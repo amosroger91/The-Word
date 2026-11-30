@@ -1,5 +1,7 @@
 import { createPiperSynthesizer } from './piperSpeech';
-import type { ClipboardAdapter, KeyValueStore, SpeakOptions, SpeechAdapter } from '@the-word/core';
+import { createBrowserRecordedSynthesizer } from './recordedSpeech';
+import { fallbackVoiceFor, recordedGender } from '@the-word/core';
+import type { ClipboardAdapter, KeyValueStore, SpeakOptions, SpeechAdapter, SpeechRef } from '@the-word/core';
 
 export const webStorage: KeyValueStore = {
   get: (key) => {
@@ -28,6 +30,23 @@ const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAI
 // Piper runs locally: each verse is synthesised to a wav blob and played through an Audio element.
 export function createWebSpeech(): SpeechAdapter {
   const synthesizer = createPiperSynthesizer();
+  // Recorded narrators: static chapter audio, Piper reads whatever has no recording.
+  const recorded = createBrowserRecordedSynthesizer();
+  let fallbackNoticeShown = false;
+
+  async function narrate(text: string, options: SpeakOptions, ref: SpeechRef | undefined, isCurrent: () => boolean) {
+    const gender = recordedGender(options.voice);
+    if (!gender) return synthesizer.synthesize(text, options.voice, isCurrent);
+    if (ref) {
+      const file = await recorded.synthesize(ref, gender, isCurrent).catch(() => null);
+      if (file || !isCurrent()) return file;
+    }
+    if (!fallbackNoticeShown) {
+      fallbackNoticeShown = true;
+      window.dispatchEvent(new CustomEvent('word-voice-fallback', { detail: { voice: options.voice, language: options.language } }));
+    }
+    return synthesizer.synthesize(text, fallbackVoiceFor(options.language).id, isCurrent);
+  }
   // One persistent element so a Join-click unlock() covers later verse playback
   // (Safari in particular will not autoplay a brand-new Audio() after the gesture).
   const audio = new Audio();
@@ -95,11 +114,11 @@ export function createWebSpeech(): SpeechAdapter {
   }
 
   return {
-    async speak(text: string, options: SpeakOptions) {
+    async speak(text: string, options: SpeakOptions, ref?: SpeechRef) {
       const started = generation;
       let file: Blob | null;
       try {
-        file = await synthesizer.synthesize(text, options.voice, () => started === generation);
+        file = await narrate(text, options, ref, () => started === generation);
       } catch (error) {
         if (started !== generation) return 'stopped';
         gestureUnlock = false;
@@ -275,6 +294,14 @@ export function createWebSpeech(): SpeechAdapter {
       if (!voice || warmedVoice === voice) return;
       warmedVoice = voice;
       window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'preparing' } }));
+      if (recordedGender(voice)) {
+        // Recordings stream per chapter; only the manifest is worth fetching ahead.
+        // The narrator is usable either way, because Piper covers what has no recording.
+        void recorded.prewarm().finally(() => {
+          if (warmedVoice === voice) window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'ready' } }));
+        });
+        return;
+      }
       void synthesizer.synthesize('Amen.', voice, () => warmedVoice === voice).then((file) => {
         if (file && warmedVoice === voice) window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'ready' } }));
       }).catch(() => {
@@ -321,6 +348,7 @@ export function createWebSpeech(): SpeechAdapter {
       clearMedia();
       warmedVoice = null;
       synthesizer.dispose();
+      recorded.clear();
     },
   };
 }

@@ -49,6 +49,28 @@ export interface SpeechVoice {
   language: Language;
   // BCP-47 tag handed to the platform speech engine.
   locale: string;
+  // 'recorded' voices play pre-rendered chapter audio and fall back to the
+  // language's synthesised voice for anything that has no recording.
+  kind?: 'synthesized' | 'recorded';
+}
+
+// The two narrators. The same id is offered in every language; the recording
+// that plays is picked by the chapter's translation.
+export const recordedVoiceIds = { male: 'recorded-male', female: 'recorded-female' } as const;
+export type RecordedGender = keyof typeof recordedVoiceIds;
+
+const recordedNames: Record<Language, { male: string; female: string; locale: string }> = {
+  en: { male: 'Male narrator', female: 'Female narrator', locale: 'en-US' },
+  es: { male: 'Narrador', female: 'Narradora', locale: 'es-ES' },
+  fr: { male: 'Narrateur', female: 'Narratrice', locale: 'fr-FR' },
+  zh: { male: '男声朗读', female: '女声朗读', locale: 'zh-CN' },
+  vi: { male: 'Giọng nam', female: 'Giọng nữ', locale: 'vi-VN' },
+};
+
+export function recordedGender(voiceId: string): RecordedGender | null {
+  if (voiceId === recordedVoiceIds.male) return 'male';
+  if (voiceId === recordedVoiceIds.female) return 'female';
+  return null;
 }
 
 export const speechVoices: SpeechVoice[] = [
@@ -61,6 +83,10 @@ export const speechVoices: SpeechVoice[] = [
   { id: 'fr_FR-siwis-medium', name: 'Siwis', language: 'fr', locale: 'fr-FR' },
   { id: 'zh_CN-huayan-medium', name: '华言', language: 'zh', locale: 'zh-CN' },
   { id: 'vi_VN-vais1000-medium', name: 'Vais', language: 'vi', locale: 'vi-VN' },
+  ...(Object.keys(recordedNames) as Language[]).flatMap((language): SpeechVoice[] => [
+    { id: recordedVoiceIds.male, name: recordedNames[language].male, language, locale: recordedNames[language].locale, kind: 'recorded' },
+    { id: recordedVoiceIds.female, name: recordedNames[language].female, language, locale: recordedNames[language].locale, kind: 'recorded' },
+  ]),
 ];
 
 export function voicesFor(language: Language) {
@@ -68,8 +94,15 @@ export function voicesFor(language: Language) {
   return available.length ? available : speechVoices.filter((voice) => voice.language === 'en');
 }
 
-export function localeFor(voiceId: string) {
-  return speechVoices.find((voice) => voice.id === voiceId)?.locale ?? 'en-US';
+export function localeFor(voiceId: string, language?: Language) {
+  const match = speechVoices.find((voice) => voice.id === voiceId && (!language || voice.language === language))
+    ?? speechVoices.find((voice) => voice.id === voiceId);
+  return match?.locale ?? 'en-US';
+}
+
+// The synthesised voice used when a recorded narrator has no audio for a chapter.
+export function fallbackVoiceFor(language: Language) {
+  return voicesFor(language).find((voice) => voice.kind !== 'recorded') ?? speechVoices[0];
 }
 
 export function fontFor(id: string) {

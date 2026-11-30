@@ -195,6 +195,13 @@ function App() {
   }, []);
 
   useEffect(()=>{
+    // A recorded narrator had no audio for a chapter; the built-in voice reads it. Shown once per session.
+    const onFallback=()=>setNotice(label.recordedVoiceFallback);
+    window.addEventListener('word-voice-fallback',onFallback);
+    return ()=>window.removeEventListener('word-voice-fallback',onFallback);
+  },[label]);
+
+  useEffect(()=>{
     const onVoice=(event:Event)=>{const data=(event as CustomEvent).detail;if(data.voice===speechVoice)setVoiceState(data.state);};
     window.addEventListener('word-voice-state',onVoice);
     return ()=>window.removeEventListener('word-voice-state',onVoice);

@@ -35,3 +35,8 @@ packages/bible/data/cross-references-src/
 **/public/worker/models/
 **/public/worker/onnx/
 **/public/worker/piper/
+
+# offline TTS pipeline
+__pycache__/
+.pytest_cache/
+scripts/tts/out/

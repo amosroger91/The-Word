@@ -5,7 +5,8 @@ const vm=require('node:vm');
 const ts=require('typescript');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const options={voice:'voice',rate:1,volume:1,language:'en'};
-function setup({synthesize=async()=>({size:32})}={}){
+function setup({synthesize=async()=>({size:32}),recordedFile=async()=>null}={}){
+  const piperCalls=[],recordedCalls=[],events=[];
   const timers=new Map(),intervals=new Map(),urls=new Set();let id=0,now=0,audio;
   class Audio {
     constructor(){audio=this;this.readyState=3;this.paused=true;this.currentTime=0;this.duration=NaN;this.ended=false;this.failures=[];this.plays=0;}
@@ -17,12 +18,15 @@ function setup({synthesize=async()=>({size:32})}={}){
   }
   const exports={};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(require('node:path').join(__dirname,'../src/platform.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,{
-    exports,require:()=>({createPiperSynthesizer:()=>({synthesize,cancel(){},dispose(){}})}),
-    Audio,HTMLMediaElement:{HAVE_FUTURE_DATA:3},Error,Date:{now:()=>now},
+    exports,require:()=>({createPiperSynthesizer:()=>({synthesize:(text,voice,...rest)=>{piperCalls.push({text,voice});return synthesize(text,voice,...rest);},cancel(){},dispose(){}}),
+      createBrowserRecordedSynthesizer:()=>({synthesize:async(ref,gender)=>{recordedCalls.push({ref,gender});return recordedFile(ref,gender);},prewarm:async()=>true,clear(){}}),
+      recordedGender:v=>v==='recorded-male'?'male':v==='recorded-female'?'female':null,
+      fallbackVoiceFor:language=>({id:`piper-${language}`})}),
+    Audio,HTMLMediaElement:{HAVE_FUTURE_DATA:3},Error,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},Date:{now:()=>now},
     URL:{createObjectURL(){const u=`blob:${++id}`;urls.add(u);return u;},revokeObjectURL(u){urls.delete(u);}},
-    window:{setTimeout(fn){timers.set(++id,fn);return id;},clearTimeout(id){timers.delete(id);},setInterval(fn){intervals.set(++id,fn);return id;},clearInterval(id){intervals.delete(id);}},
+    window:{dispatchEvent(e){events.push(e);},setTimeout(fn){timers.set(++id,fn);return id;},clearTimeout(id){timers.delete(id);},setInterval(fn){intervals.set(++id,fn);return id;},clearInterval(id){intervals.delete(id);}},
   });
-  return {adapter:exports.createWebSpeech(),get audio(){return audio;},timers,intervals,urls,
+  return {adapter:exports.createWebSpeech(),piperCalls,recordedCalls,events,get audio(){return audio;},timers,intervals,urls,
     advance(ms){now+=ms;[...intervals.values()].forEach(fn=>fn());},retry(){const jobs=[...timers.values()];timers.clear();jobs.forEach(fn=>fn());}};
 }
 test('a long reading releases every playback timer and blob after each verse',async()=>{
@@ -101,4 +105,27 @@ test('a late rejected play attempt cannot cancel a successful Resume',async()=>{
   h.adapter.resume();
   rejectOld(new Error('old play failed'));await tick();
   h.audio.end();assert.equal(await done,'ended');h.adapter.dispose();
+});
+test('a recorded narrator plays the chapter recording for a verse',async()=>{
+  const file={size:64};const h=setup({recordedFile:async()=>file});
+  const ref={translationId:'kjv',bookId:43,chapter:3,verse:16};
+  const done=h.adapter.speak('For God so loved',{...options,voice:'recorded-female'},ref);await tick();await tick();
+  h.audio.end();assert.equal(await done,'ended');
+  assert.deepEqual(h.recordedCalls.map(c=>c.gender),['female']);assert.equal(h.piperCalls.length,0);assert.equal(h.events.length,0);
+  h.adapter.dispose();
+});
+test('a recorded narrator without a recording falls back to the language voice and says so once',async()=>{
+  const h=setup();const ref={translationId:'rv1909',bookId:1,chapter:1,verse:1};
+  for(const verse of [1,2]){
+    const done=h.adapter.speak('En el principio',{...options,language:'es',voice:'recorded-male'},{...ref,verse});await tick();await tick();
+    h.audio.end();assert.equal(await done,'ended');
+  }
+  assert.deepEqual(h.piperCalls.map(c=>c.voice),['piper-es','piper-es']);
+  assert.equal(h.events.filter(e=>e.type==='word-voice-fallback').length,1);
+  h.adapter.dispose();
+});
+test('a recorded narrator reads text without a verse reference with the fallback voice',async()=>{
+  const h=setup();const done=h.adapter.speak('Amen.',{...options,voice:'recorded-male'});await tick();await tick();
+  h.audio.end();assert.equal(await done,'ended');
+  assert.equal(h.recordedCalls.length,0);assert.deepEqual(h.piperCalls.map(c=>c.voice),['piper-en']);h.adapter.dispose();
 });

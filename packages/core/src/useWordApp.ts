@@ -4,7 +4,7 @@ import type { SearchResult } from '@the-word/shared';
 import { clampFontSize, clampRate, clampVolume, defaults, fontFor, speechRateRange, speechVolumeRange, storageKeys, voicesFor } from './catalogue';
 import { spotToRemember, verseToResume, type ResumeSpot } from './resumeListening';
 import { languages, preferredLanguage, resolveLanguage, strings, type Language } from './i18n';
-import type { Platform } from './platform';
+import { speechRef, type Platform } from './platform';
 import { explicitTheme, type Theme } from './theme';
 import { useSpeech } from './useSpeech';
 
@@ -394,8 +394,9 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
       verse: verse.ref.verse,
       // The reference is announced once, ahead of the first verse.
       text: index === 0 ? `${chapterReference}. ${verse.text}` : verse.text,
+      ref: speechRef(translationId, verse.ref, index === 0 ? 'chapter' : undefined),
     })));
-  }, [chapterIs, bookId, chapterNumber, chapter, chapterReference, player, forgetSpot]);
+  }, [chapterIs, bookId, chapterNumber, chapter, chapterReference, player, forgetSpot, translationId]);
 
   const speakChapterAt = useCallback((targetBook: number, targetChapter: number, focusVerse?: number) => {
     forgetSpot(targetBook, targetChapter);
@@ -411,6 +412,7 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
       player.speak(chapter.verses.map((verse, index) => ({
         verse: verse.ref.verse,
         text: index === 0 ? `${label.chapterReference(bookName, targetChapter)}. ${verse.text}` : verse.text,
+        ref: speechRef(translationId, verse.ref, index === 0 ? 'chapter' : undefined),
       })));
       return;
     }
@@ -418,7 +420,7 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
     // a pause() after the silent play() is what Chrome Android rejects.
     speech.unlock?.();
     setPendingSpeak({ kind: 'chapter', bookId: targetBook, chapter: targetChapter, verse: focusVerse ?? 1 });
-  }, [chapterIs, chapter, player, label, bookName, speech, forgetSpot]);
+  }, [chapterIs, chapter, player, label, bookName, speech, forgetSpot, translationId]);
 
   // Continuous read-aloud from this verse to the end of the chapter, then onward.
   const speakFromVerse = useCallback((targetBook: number, targetChapter: number, verseNumber: number) => {
@@ -438,13 +440,14 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
       player.speak(remaining.map((verse, index) => ({
         verse: verse.ref.verse,
         text: index === 0 ? `${announce}. ${verse.text}` : verse.text,
+        ref: speechRef(translationId, verse.ref, index === 0 ? 'verse' : undefined),
       })));
       return;
     }
     // Same gesture rule as speakChapterAt: unlock only once stop() has paused.
     speech.unlock?.();
     setPendingSpeak({ kind: 'from', bookId: targetBook, chapter: targetChapter, verse: verseNumber });
-  }, [chapterIs, chapter, player, label, bookName, speech, forgetSpot]);
+  }, [chapterIs, chapter, player, label, bookName, speech, forgetSpot, translationId]);
 
   const speakSelection = useCallback(() => {
     if (!chapter) return;
@@ -457,8 +460,9 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
     player.speak(chosen.map((verse, index) => ({
       verse: verse.ref.verse,
       text: index === 0 ? `${selectedReference}. ${verse.text}` : verse.text,
+      ref: speechRef(translationId, verse.ref, index === 0 ? 'selection' : undefined),
     })));
-  }, [chapter, selectedVerses, selectedReference, player, forgetSpot, bookId, chapterNumber]);
+  }, [chapter, selectedVerses, selectedReference, player, forgetSpot, bookId, chapterNumber, translationId]);
 
   // Speak a single verse (used by Read Party participants to follow the host's
   // current verse). Not continuous — it reads just that verse, no auto-advance.
@@ -469,8 +473,8 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
     autoAdvanceRef.current = false;
     const target = chapter.verses.find((verse) => verse.ref.verse === verseNumber);
     if (!target) return;
-    player.speak([{ verse: target.ref.verse, text: target.text }]);
-  }, [chapter, player]);
+    player.speak([{ verse: target.ref.verse, text: target.text, ref: speechRef(translationId, target.ref) }]);
+  }, [chapter, player, translationId]);
 
   // Once continuous mode has advanced to the next chapter and its verses have loaded,
   // start reading them. Gated on the loaded chapter matching the advanced position so
@@ -500,6 +504,7 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
       player.speak(chapter.verses.map((verse, index) => ({
         verse: verse.ref.verse,
         text: index === 0 ? `${chapterReference}. ${verse.text}` : verse.text,
+        ref: speechRef(translationId, verse.ref, index === 0 ? 'chapter' : undefined),
       })));
       return;
     }
@@ -509,8 +514,9 @@ export function useWordApp({ storage, speech, clipboard, voices, locales, colorS
     player.speak(remaining.map((verse, index) => ({
       verse: verse.ref.verse,
       text: index === 0 ? `${announce}. ${verse.text}` : verse.text,
+      ref: speechRef(translationId, verse.ref, index === 0 ? 'verse' : undefined),
     })));
-  }, [pendingSpeak, chapterLoading, chapter, bookId, chapterNumber, player, chapterReference, label, bookName]);
+  }, [pendingSpeak, chapterLoading, chapter, bookId, chapterNumber, player, chapterReference, label, bookName, translationId]);
 
   const listen = useCallback(() => {
     // While the previous chapter is still on screen, its verse list must not

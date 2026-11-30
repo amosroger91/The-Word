@@ -15,9 +15,26 @@ export interface SpeakOptions {
   language: Language;
 }
 
+// Which verse a chunk of narration is, so a platform can play pre-recorded audio for it
+// instead of synthesising the text. 'announce' says what the chunk's text starts with.
+export interface SpeechRef {
+  translationId: string;
+  bookId: number;
+  chapter: number;
+  verse: number;
+  announce?: 'chapter' | 'verse' | 'selection';
+}
+
+export function speechRef(translationId: string, ref: { bookId: number; chapter: number; verse: number }, announce?: SpeechRef['announce']): SpeechRef {
+  return announce
+    ? { translationId, bookId: ref.bookId, chapter: ref.chapter, verse: ref.verse, announce }
+    : { translationId, bookId: ref.bookId, chapter: ref.chapter, verse: ref.verse };
+}
+
 export interface SpeechAdapter {
   // Resolves when the chunk finished playing, or 'stopped' when it was interrupted.
-  speak(text: string, options: SpeakOptions): Promise<'ended' | 'stopped'>;
+  // ref is optional: adapters that only synthesise text ignore it.
+  speak(text: string, options: SpeakOptions, ref?: SpeechRef): Promise<'ended' | 'stopped'>;
   // Returns false when the platform cannot truly pause; the queue then restarts the current verse on resume.
   pause(): boolean;
   resume(): boolean;

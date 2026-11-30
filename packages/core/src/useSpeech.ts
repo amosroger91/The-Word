@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { strings } from './i18n';
-import type { SpeakOptions, SpeechAdapter } from './platform';
+import type { SpeakOptions, SpeechAdapter, SpeechRef } from './platform';
 import { shouldRetryVerse } from './speechRetry';
 
 export interface SpeechChunk {
   verse: number;
   text: string;
+  // Identifies the verse for recorded narration. Text-only adapters ignore it.
+  ref?: SpeechRef;
 }
 
 export type SpeechState = 'idle' | 'speaking' | 'paused';
@@ -84,7 +86,7 @@ export function useSpeech(adapter: SpeechAdapter, options: SpeakOptions, onCompl
         const chunk = queueRef.current[indexRef.current];
         setSpeakingVerse(chunk.verse);
         try {
-          const outcome = await adapter.speak(chunk.text, optionsRef.current);
+          const outcome = await adapter.speak(chunk.text, optionsRef.current, chunk.ref);
           if (requestId !== requestRef.current) return;
           // A stopped chunk means pause-by-restart or stop; the queue position is left untouched.
           if (outcome === 'stopped') {
