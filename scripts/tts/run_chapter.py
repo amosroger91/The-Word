@@ -37,7 +37,10 @@ def main():
         if not failed:
             break
         for v in failed:
-            render.render_verse(tr, voice, book, ch, v, texts[v], 42 + 1000 * attempt)
+            seed = 42 + 1000 * attempt
+            if (d / f'{v:03d}.json').exists():  # never repeat a seed that already failed
+                seed = max(seed, json.loads((d / f'{v:03d}.json').read_text())['seed'] + 1000)
+            render.render_verse(tr, voice, book, ch, v, texts[v], seed)
             qa.qa_chapter(tr, voice, book, ch, only={v})
     res = qa.qa_chapter(tr, voice, book, ch)
     print(json.dumps(dict(chapter=f'{tr}/{voice}/{book}/{ch}', verses=len(res),

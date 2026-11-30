@@ -40,3 +40,4 @@ packages/bible/data/cross-references-src/
 __pycache__/
 .pytest_cache/
 scripts/tts/out/
+scripts/tts/checkpoints/
