@@ -64,12 +64,12 @@
  },
  "files": {
   "cuv/female/43/003.opus": {
-   "sha256": "6929140da52f5ac0fa8a8030a263c30b374038fce8dc110d1ffcbfaa027d9fb6",
-   "bytes": 29727
+   "sha256": "1c69d3d47981eb946911e8377da58f13e67aa11d224e62583af40a4d69e294a0",
+   "bytes": 603103
   },
   "cuv/male/43/003.opus": {
-   "sha256": "9e15875d55ba5a35c10f94401346ce46551cfdafbbcc65baed4db683d78108d7",
-   "bytes": 48237
+   "sha256": "c73ff5972586830967641c13b52cb0a0c4be2ff0ce1f8e160e6ea67d749557c1",
+   "bytes": 697694
   },
   "kjv/female/43/003.opus": {
    "sha256": "5983e3d40436207d1e440756d2888b03f39675d7030cded02b082c6c0589e449",
@@ -80,12 +80,12 @@
    "bytes": 769316
   },
   "lsg/female/43/003.opus": {
-   "sha256": "51a74e66596d4435533cd443079086bcb7b928b4b48822e5e10c451b3d405253",
-   "bytes": 28540
+   "sha256": "189816716297fdf0e13ce93490a0d21a560f78df13abb1c041c08958f66fcdba",
+   "bytes": 247196
   },
   "lsg/male/43/003.opus": {
-   "sha256": "0fdd8647973e5640ad2c673dfef9ed3554d3d0ce510c6fc196ea86833d64a4f6",
-   "bytes": 48921
+   "sha256": "eca9b22433e468cfed84896dc9e471930996d97e7815b267ff343ff0e5d1b817",
+   "bytes": 697111
   },
   "rv1909/female/43/003.opus": {
    "sha256": "dd0e6f27273315b25f490cc497c284343644f2e053e233263689e42c9341e46a",
@@ -96,12 +96,12 @@
    "bytes": 854473
   },
   "vie1934/female/43/003.opus": {
-   "sha256": "19fb98f01c85da94824b965655a3643e814b7a47838be9da46534b05d4e1119f",
-   "bytes": 36881
+   "sha256": "dfdd1002f41daab7ed505b845acf72a7451ec8691db04805c952b1558cfa604a",
+   "bytes": 581457
   },
   "vie1934/male/43/003.opus": {
-   "sha256": "b6e4011262b96f0ec22fae5778556e091eef34ef1b27fb4fd602e69571a6a1ca",
-   "bytes": 36360
+   "sha256": "41fc54f2e7add2d12868346860d00f68f59edee2dc13b12ae7bafe8516ef9e42",
+   "bytes": 570238
   }
  },
  "license": "Audio license to be decided before public release.",
