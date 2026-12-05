@@ -27,13 +27,15 @@ Verses without a recording are read live in the browser.
 
 | Component | Use | License |
 |---|---|---|
-| Kokoro-82M v1.0 (hexgrad), ONNX build `onnx-community/Kokoro-82M-v1.0-ONNX` | English, Spanish and French speech, downloaded on first use | Apache-2.0 |
+| Kokoro-82M v1.0 (hexgrad), ONNX build `onnx-community/Kokoro-82M-v1.0-ONNX` | English, Spanish, French and Chinese speech, downloaded on first use | Apache-2.0 |
 | kokoro-js (Xenova) | Runs Kokoro in the browser | Apache-2.0 |
 | phonemizer (npm), bundling an English-only eSpeak NG | English text to phonemes inside kokoro-js | Apache-2.0 wrapper; eSpeak NG is GPL-3.0 |
 | espeak-ng (npm), full eSpeak NG compiled to WebAssembly | Spanish and French text to phonemes for Kokoro, downloaded on first use | GPL-3.0-or-later |
+| pinyin-pro (zh-lx) | Chinese text to pinyin for Kokoro | MIT |
+| Chinese pinyin-to-IPA rules, ported from misaki (hexgrad) and pinyin-to-ipa (Stefan Taubert) | Chinese pinyin to Kokoro phonemes (`apps/web/src/zhPhonemes.ts`) | Apache-2.0 / MIT |
 | Transformers.js / ONNX Runtime Web | Model runtime | Apache-2.0 / MIT |
 
-Chinese and Vietnamese are read by the browser's own speech engine; nothing is shipped for them.
+Vietnamese is read by the browser's own speech engine; nothing is shipped for it.
 
 <!--
   CONSENT OUTSTANDING: the two reference speakers whose voices the narrators

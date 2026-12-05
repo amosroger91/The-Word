@@ -78,11 +78,12 @@ export const speechVoices: SpeechVoice[] = (Object.keys(recordedNames) as Langua
   { id: recordedVoiceIds.female, name: recordedNames[language].female, language, locale: recordedNames[language].locale, kind: 'recorded' },
 ]);
 
-// The live voice for anything without a recording: Kokoro for en/es/fr, the browser's own voice otherwise.
+// The live voice for anything without a recording: Kokoro for en/es/fr/zh, the browser's own voice otherwise.
 const kokoroVoices: Partial<Record<Language, Record<RecordedGender, string>>> = {
   en: { female: 'af_heart', male: 'am_michael' },
   es: { female: 'ef_dora', male: 'em_alex' },
   fr: { female: 'ff_siwis', male: 'ff_siwis' },
+  zh: { female: 'zf_xiaoxiao', male: 'zm_yunxi' },
 };
 
 export type LiveVoice = { engine: 'kokoro'; voice: string } | { engine: 'browser'; locale: string };

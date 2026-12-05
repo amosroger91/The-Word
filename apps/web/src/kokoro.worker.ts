@@ -4,14 +4,17 @@ import { KokoroTTS } from 'kokoro-js';
 import ESpeakNG from 'espeak-ng';
 import espeakWasmUrl from 'espeak-ng/dist/espeak-ng.wasm?url';
 import { encodeWav } from './recordedSpeech';
+import { chinesePhonemes } from './zhPhonemes';
 
 export const KOKORO_MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 
 // kokoro-js only phonemizes English (its eSpeak build has no other languages).
-// Spanish and French go through a full eSpeak NG build, loaded only for them,
-// and the phonemes are fed to the model.
+// Spanish and French go through a full eSpeak NG build, loaded only for them;
+// Chinese goes through pinyin (zhPhonemes). The phonemes are fed to the model.
 const ESPEAK: Record<string, string> = { e: 'es', f: 'fr-fr' };
 const MAX_CHUNK = 300;
+// A Chinese character is several phonemes, so chunks stay well under Kokoro's 510-token limit.
+const MAX_CHUNK_ZH = 80;
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -60,7 +63,7 @@ export function splitText(text: string, max = MAX_CHUNK) {
   for (const sentence of sentences) {
     if (current && (current + sentence).length > max) { chunks.push(current.trim()); current = ''; }
     if (sentence.length <= max) { current += sentence; continue; }
-    for (const part of sentence.split(/(?<=,)\s*/)) {
+    for (const part of sentence.split(/(?<=[,，、])\s*/)) {
       if (current && (current + part).length > max) { chunks.push(current.trim()); current = ''; }
       current += `${part} `;
     }
@@ -71,8 +74,9 @@ export function splitText(text: string, max = MAX_CHUNK) {
 
 async function speakChunk(model: KokoroTTS, text: string, voice: string) {
   const language = ESPEAK[voice[0]];
-  if (!language) return (await model.generate(text, { voice: voice as never })).audio as Float32Array;
-  const phonemes = await phonemizeWithPunctuation(text, language);
+  const chinese = voice[0] === 'z';
+  if (!language && !chinese) return (await model.generate(text, { voice: voice as never })).audio as Float32Array;
+  const phonemes = chinese ? chinesePhonemes(text) : await phonemizeWithPunctuation(text, language);
   const { input_ids } = model.tokenizer(phonemes, { truncation: true });
   return (await model.generate_from_ids(input_ids, { voice: voice as never })).audio as Float32Array;
 }
@@ -81,7 +85,7 @@ self.onmessage = async ({ data }: MessageEvent<{ text: string; voice: string; ba
   try {
     const model = await load(data.base);
     const parts: Float32Array[] = [];
-    for (const chunk of splitText(data.text)) parts.push(await speakChunk(model, chunk, data.voice));
+    for (const chunk of splitText(data.text, data.voice[0] === 'z' ? MAX_CHUNK_ZH : MAX_CHUNK)) parts.push(await speakChunk(model, chunk, data.voice));
     const samples = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
     let at = 0;
     for (const part of parts) { samples.set(part, at); at += part.length; }

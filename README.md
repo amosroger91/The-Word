@@ -8,7 +8,7 @@ Why this project is different
 
 - One reader brain: shared app logic in `packages/core` drives both `apps/web` and `apps/mobile`, reducing duplication and ensuring consistent behavior.
 - Read Party: lightweight P2P group reading with follow/host controls, chat, and optional microphone/camera for small groups.
-- Narration: the web plays the recorded Qwen3-TTS narrators (static chapter audio, cached for offline use). Anything without a recording is read live by Kokoro-82M in the browser for English, Spanish and French, and by the browser's own voice for Chinese and Vietnamese. Mobile uses the device speech engine.
+- Narration: the web plays the recorded Qwen3-TTS narrators (static chapter audio, cached for offline use). Anything without a recording is read live by Kokoro-82M in the browser for English, Spanish, French and Chinese, and by the browser's own voice for Vietnamese. Mobile uses the device speech engine.
 - Verse images: `VerseImageEditor` + seeded backgrounds for on-brand, shareable images.
 - Accessibility & readability: dyslexia-friendly fonts, readable defaults, ARIA and accessibility labels throughout.
 
@@ -100,7 +100,7 @@ This app is intentionally local-first: no analytics SDKs or advertising SDKs are
 Credits & data sources
 
 - Recorded narration: Qwen3-TTS (Apache-2.0), rendered offline; see `scripts/tts/README.md` and `NOTICE.md`
-- Live narration: Kokoro-82M via `kokoro-js` (Apache-2.0), phonemes from eSpeak NG (GPL-3.0) via `phonemizer` (English) and `espeak-ng` (Spanish, French)
+- Live narration: Kokoro-82M via `kokoro-js` (Apache-2.0), phonemes from eSpeak NG (GPL-3.0) via `phonemizer` (English) and `espeak-ng` (Spanish, French); Chinese via `pinyin-pro` (MIT) and pinyin-to-IPA rules ported from misaki (Apache-2.0)
 - Public-domain translations are included; each translation's source is cited in `packages/bible`.
 
 License
