@@ -11,18 +11,15 @@ any server; the app only downloads and plays Ogg Opus files.
 |---|---|---|
 | Qwen3-TTS 1.7B Base (Qwen team, Alibaba) | Speech synthesis and voice cloning (offline render) | Apache-2.0 |
 | vox-tts (Qwen3-TTS runtime) | Runs Qwen3-TTS on CPU (offline render) | Apache-2.0 |
-| Seed-VC v1 (Plachtaa) | Voice conversion to the narrator's timbre for es/fr/zh/vi (offline render only; not distributed with the app) | GPL-3.0 |
+| Seed-VC v1 (Plachtaa) | Voice conversion to the narrator's timbre for es/fr/zh (offline render only; not distributed with the app) | GPL-3.0 |
 | BigVGAN (NVIDIA), used inside Seed-VC | Vocoder (offline render) | MIT |
 | CAM++ speaker encoder (3D-Speaker / ModelScope), used inside Seed-VC | Speaker embedding (offline render) | Apache-2.0 |
 | OpenAI Whisper (via faster-whisper / Seed-VC) | Speech recognition for QA, and content features inside Seed-VC (offline) | MIT |
-| Piper voice vi_VN-vais1000-medium | Vietnamese base speech before conversion (offline render) | CC-BY-4.0 (VAIS-1000 dataset) |
 | Resemblyzer | Speaker-similarity QA (offline) | Apache-2.0 |
 
 Bible texts are the public-domain translations already used by the app
-(KJV, Reina-Valera 1909, Louis Segond 1910, Chinese Union Version, Vietnamese 1934).
-
-Attribution for CC-BY-4.0: Vietnamese narration is derived from the Piper
-voice "vi_VN-vais1000-medium", trained on the VAIS-1000 corpus.
+(KJV, Reina-Valera 1909, Louis Segond 1910, Chinese Union Version). Vietnamese
+has no recorded narration (Qwen3-TTS does not speak it); the browser's own voice reads it.
 
 # Third-party notices: live narration
 

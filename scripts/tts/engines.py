@@ -14,7 +14,6 @@ import config
 SR = 24000
 _qwen = None
 _qwen_voices = {}
-_piper = None
 _vc = None
 
 
@@ -39,20 +38,8 @@ def qwen(text, lang, voice, mode, seed):
     return np.asarray(audio, dtype=np.float32).reshape(-1), SR
 
 
-def piper(text, seed):
-    global _piper
-    from piper import PiperVoice
-    if _piper is None:
-        _piper = PiperVoice.load(str(config.PIPER_VI))
-    chunks = [c.audio_float_array for c in _piper.synthesize(text)]
-    return np.concatenate(chunks).astype(np.float32), _piper.config.sample_rate
-
-
 def stage1(text, lang, voice, seed):
-    engine = config.ENGINE[lang]
-    if engine == 'piper':
-        return piper(text, seed)
-    return qwen(text, lang, voice, engine, seed)
+    return qwen(text, lang, voice, config.ENGINE[lang], seed)
 
 
 def _seed_vc():

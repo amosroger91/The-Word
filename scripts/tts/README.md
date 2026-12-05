@@ -4,20 +4,19 @@ Renders Bible chapters with the two cloned narrators and packs them as static
 files the web app plays (`apps/web/src/recordedSpeech.ts`). Nothing here runs
 in the app or on a server. See `NOTICE.md` at the repo root for licenses.
 
-Voices per language:
+Voices per language (Vietnamese is not recorded: Qwen3-TTS does not speak it):
 
 | Language | Translation | Stage 1 | Stage 2 |
 |---|---|---|---|
 | en | kjv | Qwen3-TTS 1.7B, in-context clone of the English reference | none |
 | es / fr / zh | rv1909 / lsg / cuv | Qwen3-TTS 1.7B, x-vector-only clone, native language | Seed-VC v1 to the narrator reference |
-| vi | vie1934 | Piper vi_VN-vais1000-medium | Seed-VC v1 to the narrator reference |
 
 ## Setup
 
 ```
 python -m venv .venv && . .venv/bin/activate
 pip install -r scripts/tts/requirements.txt      # Seed-VC is cloned separately (GPL-3.0)
-export TTS_MODELS=/path/to/models                # qwen3tts-1.7b-base.q8.tmod, piper/vi_VN-vais1000-medium.onnx
+export TTS_MODELS=/path/to/models                # qwen3tts-1.7b-base.q8.tmod
 export SEED_VC_DIR=/path/to/seed-vc
 export TTS_REFS=/path/to/private-refs            # voices.json + reference wavs; never commit these
 export TTS_OUT=/path/to/tts-out

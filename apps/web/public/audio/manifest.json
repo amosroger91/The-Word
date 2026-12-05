@@ -1,113 +1,95 @@
 {
- "version": 1,
- "format": "opus",
- "bitrate": 24000,
- "voices": {
-  "male": {
-   "gender": "male"
+  "version": 1,
+  "format": "opus",
+  "bitrate": 24000,
+  "voices": {
+    "male": {
+      "gender": "male"
+    },
+    "female": {
+      "gender": "female"
+    }
   },
-  "female": {
-   "gender": "female"
-  }
- },
- "chapters": {
-  "cuv/female": {
-   "43": [
-    3
-   ]
+  "chapters": {
+    "cuv/female": {
+      "43": [
+        3
+      ]
+    },
+    "cuv/male": {
+      "43": [
+        3
+      ]
+    },
+    "kjv/female": {
+      "43": [
+        3
+      ]
+    },
+    "kjv/male": {
+      "43": [
+        3
+      ]
+    },
+    "lsg/female": {
+      "43": [
+        3
+      ]
+    },
+    "lsg/male": {
+      "43": [
+        3
+      ]
+    },
+    "rv1909/female": {
+      "43": [
+        3
+      ]
+    },
+    "rv1909/male": {
+      "43": [
+        3
+      ]
+    }
   },
-  "cuv/male": {
-   "43": [
-    3
-   ]
+  "files": {
+    "cuv/female/43/003.opus": {
+      "sha256": "1c69d3d47981eb946911e8377da58f13e67aa11d224e62583af40a4d69e294a0",
+      "bytes": 603103
+    },
+    "cuv/male/43/003.opus": {
+      "sha256": "c73ff5972586830967641c13b52cb0a0c4be2ff0ce1f8e160e6ea67d749557c1",
+      "bytes": 697694
+    },
+    "kjv/female/43/003.opus": {
+      "sha256": "5983e3d40436207d1e440756d2888b03f39675d7030cded02b082c6c0589e449",
+      "bytes": 638013
+    },
+    "kjv/male/43/003.opus": {
+      "sha256": "b26e175f2b20e62dbcbbbc569d8206b55d4da112afdcc3fbfb5aa9cd9580035f",
+      "bytes": 769316
+    },
+    "lsg/female/43/003.opus": {
+      "sha256": "189816716297fdf0e13ce93490a0d21a560f78df13abb1c041c08958f66fcdba",
+      "bytes": 247196
+    },
+    "lsg/male/43/003.opus": {
+      "sha256": "eca9b22433e468cfed84896dc9e471930996d97e7815b267ff343ff0e5d1b817",
+      "bytes": 697111
+    },
+    "rv1909/female/43/003.opus": {
+      "sha256": "dd0e6f27273315b25f490cc497c284343644f2e053e233263689e42c9341e46a",
+      "bytes": 750216
+    },
+    "rv1909/male/43/003.opus": {
+      "sha256": "bb0c182c8405774c8c7d4b76cc4b8ba66546fa9995c62d2ff1184fa7d8a14195",
+      "bytes": 854473
+    }
   },
-  "kjv/female": {
-   "43": [
-    3
-   ]
-  },
-  "kjv/male": {
-   "43": [
-    3
-   ]
-  },
-  "lsg/female": {
-   "43": [
-    3
-   ]
-  },
-  "lsg/male": {
-   "43": [
-    3
-   ]
-  },
-  "rv1909/female": {
-   "43": [
-    3
-   ]
-  },
-  "rv1909/male": {
-   "43": [
-    3
-   ]
-  },
-  "vie1934/female": {
-   "43": [
-    3
-   ]
-  },
-  "vie1934/male": {
-   "43": [
-    3
-   ]
-  }
- },
- "files": {
-  "cuv/female/43/003.opus": {
-   "sha256": "1c69d3d47981eb946911e8377da58f13e67aa11d224e62583af40a4d69e294a0",
-   "bytes": 603103
-  },
-  "cuv/male/43/003.opus": {
-   "sha256": "c73ff5972586830967641c13b52cb0a0c4be2ff0ce1f8e160e6ea67d749557c1",
-   "bytes": 697694
-  },
-  "kjv/female/43/003.opus": {
-   "sha256": "5983e3d40436207d1e440756d2888b03f39675d7030cded02b082c6c0589e449",
-   "bytes": 638013
-  },
-  "kjv/male/43/003.opus": {
-   "sha256": "b26e175f2b20e62dbcbbbc569d8206b55d4da112afdcc3fbfb5aa9cd9580035f",
-   "bytes": 769316
-  },
-  "lsg/female/43/003.opus": {
-   "sha256": "189816716297fdf0e13ce93490a0d21a560f78df13abb1c041c08958f66fcdba",
-   "bytes": 247196
-  },
-  "lsg/male/43/003.opus": {
-   "sha256": "eca9b22433e468cfed84896dc9e471930996d97e7815b267ff343ff0e5d1b817",
-   "bytes": 697111
-  },
-  "rv1909/female/43/003.opus": {
-   "sha256": "dd0e6f27273315b25f490cc497c284343644f2e053e233263689e42c9341e46a",
-   "bytes": 750216
-  },
-  "rv1909/male/43/003.opus": {
-   "sha256": "bb0c182c8405774c8c7d4b76cc4b8ba66546fa9995c62d2ff1184fa7d8a14195",
-   "bytes": 854473
-  },
-  "vie1934/female/43/003.opus": {
-   "sha256": "dfdd1002f41daab7ed505b845acf72a7451ec8691db04805c952b1558cfa604a",
-   "bytes": 581457
-  },
-  "vie1934/male/43/003.opus": {
-   "sha256": "41fc54f2e7add2d12868346860d00f68f59edee2dc13b12ae7bafe8516ef9e42",
-   "bytes": 570238
-  }
- },
- "license": "Audio license to be decided before public release.",
- "credits": [
-  "Speech: Qwen3-TTS 1.7B-Base (Apache-2.0) for en/es/fr/zh; Piper vi_VN-vais1000-medium, VAIS-1000 corpus (CC BY 4.0) for vi.",
-  "Timbre conversion: Seed-VC v1 (GPL-3.0) with BigVGAN v2 (MIT), Whisper-small (MIT) and CAM++ (Apache-2.0); offline only.",
-  "Bible texts: public domain."
- ]
+  "license": "Audio license to be decided before public release.",
+  "credits": [
+    "Speech: Qwen3-TTS 1.7B-Base (Apache-2.0).",
+    "Timbre conversion: Seed-VC v1 (GPL-3.0) with BigVGAN v2 (MIT), Whisper-small (MIT) and CAM++ (Apache-2.0); offline only.",
+    "Bible texts: public domain."
+  ]
 }

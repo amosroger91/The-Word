@@ -64,7 +64,7 @@ def normalize(lang: str, text: str) -> str:
 
 
 # Spoken chapter announcement. Follows packages/core/src/i18n.ts chapterReference, with a pause and a
-# full stop so short announcements are not swallowed (Piper read "Giăng đoạn ba" in 0.65 s).
+# full stop so short announcements are not swallowed ("Giăng đoạn ba" was read in 0.65 s).
 CHAPTER_REFERENCE = {
     'en': lambda book, ch: f"{book}, chapter {ch}.",
     'es': lambda book, ch: f"{book}, capítulo {ch}.",

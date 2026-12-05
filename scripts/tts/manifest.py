@@ -17,7 +17,7 @@ import config
 SCHEMA_KEYS = {'version', 'format', 'bitrate', 'voices', 'chapters', 'files', 'license', 'credits'}
 
 CREDITS = [
-    'Speech: Qwen3-TTS 1.7B-Base (Apache-2.0) for en/es/fr/zh; Piper vi_VN-vais1000-medium, VAIS-1000 corpus (CC BY 4.0) for vi.',
+    'Speech: Qwen3-TTS 1.7B-Base (Apache-2.0).',
     'Timbre conversion: Seed-VC v1 (GPL-3.0) with BigVGAN v2 (MIT), Whisper-small (MIT) and CAM++ (Apache-2.0); offline only.',
     'Bible texts: public domain.',
 ]
