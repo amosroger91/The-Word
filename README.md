@@ -101,9 +101,11 @@ Credits & data sources
 
 - Piper TTS: `piper-tts-web` (local WASM) for browser narration
 - Public-domain translations are included; each translation's source is cited in `packages/bible`.
+- Bundled Bible translations, TTS models, and third-party dependencies retain their respective licenses.
 
-License
+## License
 
-See `LICENSE` in the repository root if present. If no license file is included this repo should be considered unlicensed until one is added.
+The Word is open-source software licensed under the
+[MIT License](LICENSE).
 
 Questions or want help running the project locally? Tell me whether you'd like CI added for `typecheck` and web tests and I can scaffold a GitHub Actions workflow.
