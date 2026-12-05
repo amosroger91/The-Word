@@ -45,7 +45,7 @@ export default {
     dedupe: ['react', 'react-dom'],
   },
   optimizeDeps: {
-    exclude: ['@the-word/core', '@the-word/bible', '@the-word/shared', 'piper-tts-web'],
+    exclude: ['@the-word/core', '@the-word/bible', '@the-word/shared'],
   },
   build: {
     emptyOutDir: true,

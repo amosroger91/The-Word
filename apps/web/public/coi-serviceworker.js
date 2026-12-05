@@ -1,7 +1,7 @@
 /*! coi-serviceworker v0.1.7 - Guido Zuidhof and contributors, licensed under MIT */
 // Cross-origin isolation via a service worker, for static hosts (like GitHub Pages)
 // that cannot send Cross-Origin-Opener-Policy / Cross-Origin-Embedder-Policy headers.
-// The Word needs cross-origin isolation so the Piper read-aloud WASM can use threads.
+// The Word needs cross-origin isolation so the on-device breakdown model's WASM can use threads.
 let coepCredentialless = false;
 if (typeof window === 'undefined') {
     self.addEventListener("install", () => self.skipWaiting());

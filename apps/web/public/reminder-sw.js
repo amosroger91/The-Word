@@ -3,7 +3,7 @@
 //
 // This worker is deliberately registered under a narrow scope — "<base>reminder/"
 // — so it never replaces the coi-serviceworker registration at "/", which the
-// page needs for cross-origin isolation (Piper read-aloud). It therefore controls
+// page needs for cross-origin isolation (the on-device breakdown model). It therefore controls
 // no pages: it exists so its registration can show notifications, and so the
 // browser has something to wake for a periodicsync.
 //

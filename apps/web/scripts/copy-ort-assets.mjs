@@ -1,23 +1,19 @@
 // The breakdown formatter runs on @huggingface/transformers, which brings its
 // own onnxruntime-web. That runtime needs its .mjs loaders sitting beside the
-// .wasm binaries — public/onnx holds Piper's copy, which is .wasm only, so
-// pointing transformers there leaves session creation hanging forever with no
-// error. Give it its own directory instead of merging the two.
+// .wasm binaries, so copy them into public/ort.
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const require = createRequire(import.meta.url);
 const webRoot = fileURLToPath(new URL('..', import.meta.url));
 
-// transformers blocks ./package.json in its exports map, so walk to it rather
-// than resolving through the package entry point.
+// Both packages block ./package.json in their exports maps, so walk to them
+// rather than resolving through the package entry points.
 const transformers = join(webRoot, 'node_modules', '@huggingface', 'transformers');
 // Prefer the runtime nested under transformers — that is the one it loads —
 // and fall back to the hoisted copy if npm flattened it.
 const nested = join(transformers, 'node_modules', 'onnxruntime-web');
-const ort = existsSync(join(nested, 'dist')) ? nested : dirname(require.resolve('onnxruntime-web/package.json'));
+const ort = existsSync(join(nested, 'dist')) ? nested : join(webRoot, 'node_modules', 'onnxruntime-web');
 const dist = join(ort, 'dist');
 
 const FILES = [

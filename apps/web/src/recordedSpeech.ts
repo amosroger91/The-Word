@@ -3,7 +3,7 @@
 // Everything is static files; there is no server. Chapters are fetched once,
 // kept in the Cache API, decoded, and each verse is cut out of the decoded
 // chapter as a small WAV so the existing playback path (pause/resume, rate,
-// watchdog) plays it exactly like a Piper verse.
+// watchdog) plays it like any other verse.
 //
 // Layout under each base URL (see scripts/tts/manifest.py):
 //   manifest.json
@@ -176,7 +176,12 @@ export function createRecordedSynthesizer(deps: RecordedDeps) {
       const wav = encodeWav(sliceWindow(loaded.audio, span), loaded.audio.sampleRate);
       return new Blob([wav.buffer as ArrayBuffer], { type: 'audio/wav' });
     },
-    // True when some base lists the chapter. Used to decide on the fallback notice early.
+    // True when the chapter's recording loads but leaves this verse out (it failed QA).
+    async missingVerse(ref: RecordedRef, gender: RecordedGender) {
+      const loaded = await loadChapter(ref, gender);
+      return Boolean(loaded) && !verseWindow(loaded!.index, ref.verse, ref.announce);
+    },
+    // True when some base lists the chapter.
     async has(ref: RecordedRef, gender: RecordedGender) {
       return Boolean(await baseFor(ref, gender));
     },

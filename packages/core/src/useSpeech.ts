@@ -42,6 +42,7 @@ function spokenError(error: unknown, language: SpeakOptions['language']): string
     case 'speechVoiceStart': return copy.speechVoiceStart;
     case 'speechFailed': return copy.speechFailed;
     case 'speechDeviceFailed': return copy.speechDeviceFailed;
+    case 'speechNotRecorded': return copy.speechNotRecorded;
     default:
       if (isPlayInterrupted(error)) return copy.speechInterrupted;
       if (error instanceof Error && error.message) return error.message;

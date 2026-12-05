@@ -1,4 +1,4 @@
-// Real Piper/WASM + real media playback against the static Pages build.
+// Real recorded narration + real media playback against the static Pages build.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 

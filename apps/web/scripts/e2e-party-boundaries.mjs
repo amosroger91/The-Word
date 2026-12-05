@@ -1,4 +1,4 @@
-// Two real WebRTC peers, Piper synthesis and HTML audio. Slow the participant
+// Two real WebRTC peers, recorded narration and HTML audio. Slow the participant
 // deliberately so a host update arrives before their current audio has ended.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';

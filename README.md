@@ -8,7 +8,7 @@ Why this project is different
 
 - One reader brain: shared app logic in `packages/core` drives both `apps/web` and `apps/mobile`, reducing duplication and ensuring consistent behavior.
 - Read Party: lightweight P2P group reading with follow/host controls, chat, and optional microphone/camera for small groups.
-- Local/fast TTS: the web uses an in-browser Piper WASM runtime while mobile uses the device speech engine, with prewarm and per-device voice handling for low latency.
+- Recorded narration: the web plays only the recorded Qwen3-TTS narrators (static chapter audio, cached for offline use); chapters without a recording are not narrated. Mobile uses the device speech engine.
 - Verse images: `VerseImageEditor` + seeded backgrounds for on-brand, shareable images.
 - Accessibility & readability: dyslexia-friendly fonts, readable defaults, ARIA and accessibility labels throughout.
 
@@ -76,9 +76,9 @@ Run web tests (from the repo root):
 npm --prefix apps/web run test
 ```
 
-The narration regression suite covers engine hangs, interrupted playback, pause/stop races, chapter following, and timer/blob cleanup over 200 simulated verses. To check real Piper audio against a running web build, set `APP_URL` to its address and run `node apps/web/scripts/e2e-speech.mjs`. It exercises desktop/mobile verse actions, mid-reading jumps, chapter rollover, consecutive narration, and recovery from an unexpected browser pause.
+The narration regression suite covers engine hangs, interrupted playback, pause/stop races, chapter following, and timer/blob cleanup over 200 simulated verses. To check real narration audio against a running web build, set `APP_URL` to its address and run `node apps/web/scripts/e2e-speech.mjs`. It exercises desktop/mobile verse actions, mid-reading jumps, chapter rollover, consecutive narration, and recovery from an unexpected browser pause.
 
-`node apps/web/scripts/e2e-party-boundaries.mjs` connects two real WebRTC peers and deliberately slows the participant's Piper narration. It checks that each participant clip reaches its actual audio end even after the host has finished the selection. Set `APP_URL` when the static build is served somewhere other than `http://localhost:5187/The-Word/`.
+`node apps/web/scripts/e2e-party-boundaries.mjs` connects two real WebRTC peers and deliberately slows the participant's narration. It checks that each participant clip reaches its actual audio end even after the host has finished the selection. Set `APP_URL` when the static build is served somewhere other than `http://localhost:5187/The-Word/`.
 
 Developer notes
 
@@ -99,7 +99,7 @@ This app is intentionally local-first: no analytics SDKs or advertising SDKs are
 
 Credits & data sources
 
-- Piper TTS: `piper-tts-web` (local WASM) for browser narration
+- Recorded narration: Qwen3-TTS (Apache-2.0), rendered offline; see `scripts/tts/README.md` and `NOTICE.md`
 - Public-domain translations are included; each translation's source is cited in `packages/bible`.
 
 License

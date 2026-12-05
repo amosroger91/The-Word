@@ -17,7 +17,7 @@ export interface Strings {
   voice: string;
   defaultVoice: string;
   // Shown once when a recorded narrator has no audio for a chapter and the built-in voice reads it instead.
-  recordedVoiceFallback: string;
+  speechNotRecorded: string;
   preferences: string;
   closePreferences: string;
   displayName: string;
@@ -366,7 +366,7 @@ export const strings: Record<Language, Strings> = {
     increaseText: 'Increase text size',
     voice: 'Speech voice',
     defaultVoice: 'Default Voice',
-    recordedVoiceFallback: 'This chapter has no recording yet, so the built-in voice is reading it.',
+    speechNotRecorded: 'This chapter has no recorded narration yet.',
     preferences: 'Preferences',
     closePreferences: 'Close preferences',
     displayName: 'Your name in Group Study',
@@ -682,7 +682,7 @@ export const strings: Record<Language, Strings> = {
     increaseText: 'Aumentar el tamaño del texto',
     voice: 'Voz de lectura',
     defaultVoice: 'Voz predeterminada',
-    recordedVoiceFallback: 'Este capítulo aún no tiene grabación; lo lee la voz integrada.',
+    speechNotRecorded: 'Este capítulo aún no tiene narración grabada.',
     preferences: 'Preferencias',
     closePreferences: 'Cerrar preferencias',
     displayName: 'Tu nombre en el grupo',
@@ -998,7 +998,7 @@ export const strings: Record<Language, Strings> = {
     increaseText: 'Augmenter la taille du texte',
     voice: 'Voix de lecture',
     defaultVoice: 'Voix par défaut',
-    recordedVoiceFallback: 'Ce chapitre n’a pas encore d’enregistrement ; la voix intégrée le lit.',
+    speechNotRecorded: 'Ce chapitre n’a pas encore de narration enregistrée.',
     preferences: 'Préférences',
     closePreferences: 'Fermer les préférences',
     displayName: 'Votre nom dans le groupe',
@@ -1314,7 +1314,7 @@ export const strings: Record<Language, Strings> = {
     increaseText: '放大字号',
     voice: '朗读语音',
     defaultVoice: '默认语音',
-    recordedVoiceFallback: '本章暂无录音，正在使用内置语音朗读。',
+    speechNotRecorded: '本章暂无朗读录音。',
     preferences: '偏好设置',
     closePreferences: '关闭偏好设置',
     displayName: '小组学习中的名字',
@@ -1630,7 +1630,7 @@ export const strings: Record<Language, Strings> = {
     increaseText: 'Tăng cỡ chữ',
     voice: 'Giọng đọc',
     defaultVoice: 'Giọng mặc định',
-    recordedVoiceFallback: 'Đoạn này chưa có bản ghi âm, giọng đọc tích hợp sẽ đọc thay.',
+    speechNotRecorded: 'Chương này chưa có bản ghi âm đọc.',
     preferences: 'Tùy chọn',
     closePreferences: 'Đóng tùy chọn',
     displayName: 'Tên của bạn trong nhóm',

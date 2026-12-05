@@ -68,7 +68,7 @@ export interface Platform {
   storage: KeyValueStore;
   speech: SpeechAdapter;
   clipboard: ClipboardAdapter;
-  // Native lists the system voices; the web falls back to the bundled Piper catalogue.
+  // Native lists the system voices; the web offers the recorded narrators.
   voices?: (language: Language) => VoiceOption[];
   // BCP-47 tags in the system preference order. Absent means English.
   locales?: readonly string[];

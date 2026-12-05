@@ -18,7 +18,7 @@
 //  host broadcasts passage/playback changes. Clients apply them
 //  locally and never echo them, so there is no feedback loop.
 //
-//  Scripture TTS stays local (Piper). Live voice/video is a FULL MESH
+//  Scripture narration stays local (recorded audio). Live voice/video is a FULL MESH
 //  on top: members in the call dial each other directly (lower peer-id
 //  initiates). Past MESH_CAP people we keep text + verse sync but stop
 //  forming media connections.

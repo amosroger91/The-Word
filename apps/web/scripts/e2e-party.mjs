@@ -149,7 +149,7 @@ try {
   log('part', 'mic on');
 
   // Live mics must not silence read-aloud. Read-aloud is never streamed, so the
-  // guest has to speak the verse with its own Piper — a highlight alone means
+  // guest has to speak the verse with its own narrator — a highlight alone means
   // the room is watching in silence.
   await host.waitForTimeout(2500);
   const hostLive = await dump(host, 'host-live');

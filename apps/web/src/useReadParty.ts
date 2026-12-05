@@ -2,7 +2,7 @@
 //  - As HOST: mirror this device's passage + playback into the shared state.
 //  - As PARTICIPANT: apply the host's shared state to this device — navigate to
 //    the passage and drive the local TTS. Audio is never streamed; each device
-//    reads with its own Scripture and Piper voice.
+//    reads with its own Scripture and narrator.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WordApp } from '@the-word/core';
 import { FollowReadingQueue } from './followReadingQueue';
@@ -425,7 +425,7 @@ export function useReadParty(app: WordApp) {
   }, [app.autoplayBlocked, app.speechError, isHost]);
 
   // A live mic never silences Scripture. Read-aloud is not streamed — each device
-  // speaks the verse with its own Piper voice — and the host's own playback is
+  // plays the verse with its own narrator — and the host's own playback is
   // cancelled out of their microphone by echo cancellation, so suppressing it on
   // a live floor left the room watching a highlight in silence. When the host
   // presses Listen, everyone reads along aloud, mics open or not.

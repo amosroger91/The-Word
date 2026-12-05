@@ -1,6 +1,5 @@
-import { createPiperSynthesizer } from './piperSpeech';
 import { createBrowserRecordedSynthesizer } from './recordedSpeech';
-import { fallbackVoiceFor, recordedGender } from '@the-word/core';
+import { recordedGender } from '@the-word/core';
 import type { ClipboardAdapter, KeyValueStore, SpeakOptions, SpeechAdapter, SpeechRef } from '@the-word/core';
 
 export const webStorage: KeyValueStore = {
@@ -27,25 +26,22 @@ export const webClipboard: ClipboardAdapter = {
 // Tiny silent WAV used to unlock playback during a user gesture (Join / arm).
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-// Piper runs locally: each verse is synthesised to a wav blob and played through an Audio element.
+// Only the recorded narrators speak: each verse is cut from the chapter's
+// recording as a wav blob and played through an Audio element.
 export function createWebSpeech(): SpeechAdapter {
-  const synthesizer = createPiperSynthesizer();
-  // Recorded narrators: static chapter audio, Piper reads whatever has no recording.
   const recorded = createBrowserRecordedSynthesizer();
-  let fallbackNoticeShown = false;
 
-  async function narrate(text: string, options: SpeakOptions, ref: SpeechRef | undefined, isCurrent: () => boolean) {
-    const gender = recordedGender(options.voice);
-    if (!gender) return synthesizer.synthesize(text, options.voice, isCurrent);
-    if (ref) {
-      const file = await recorded.synthesize(ref, gender, isCurrent).catch(() => null);
-      if (file || !isCurrent()) return file;
-    }
-    if (!fallbackNoticeShown) {
-      fallbackNoticeShown = true;
-      window.dispatchEvent(new CustomEvent('word-voice-fallback', { detail: { voice: options.voice, language: options.language } }));
-    }
-    return synthesizer.synthesize(text, fallbackVoiceFor(options.language).id, isCurrent);
+  // A blob to play, 'skip' for a verse the chapter's recording leaves out, or
+  // null when the verse was superseded while it loaded.
+  async function narrate(options: SpeakOptions, ref: SpeechRef | undefined, isCurrent: () => boolean): Promise<Blob | 'skip' | null> {
+    const gender = recordedGender(options.voice) ?? 'male';
+    if (!ref) throw speechFailure('speechNotRecorded', 'This passage has no recording yet.');
+    const file = await recorded.synthesize(ref, gender, isCurrent).catch(() => null);
+    if (file || !isCurrent()) return file;
+    if (await recorded.missingVerse(ref, gender)) return isCurrent() ? 'skip' : null;
+    if (!isCurrent()) return null;
+    if (await recorded.has(ref, gender)) throw speechFailure('speechCouldNotPlay', 'This verse could not play. Press Resume to retry it.');
+    throw speechFailure('speechNotRecorded', 'This chapter has no recording yet.');
   }
   // One persistent element so a Join-click unlock() covers later verse playback
   // (Safari in particular will not autoplay a brand-new Audio() after the gesture).
@@ -116,9 +112,9 @@ export function createWebSpeech(): SpeechAdapter {
   return {
     async speak(text: string, options: SpeakOptions, ref?: SpeechRef) {
       const started = generation;
-      let file: Blob | null;
+      let file: Blob | 'skip' | null;
       try {
-        file = await narrate(text, options, ref, () => started === generation);
+        file = await narrate(options, ref, () => started === generation);
       } catch (error) {
         if (started !== generation) return 'stopped';
         gestureUnlock = false;
@@ -127,6 +123,7 @@ export function createWebSpeech(): SpeechAdapter {
         throw error;
       }
       if (!file || started !== generation) return 'stopped';
+      if (file === 'skip') return 'ended';
       // Stop cancels an in-flight warm-up. A finished verse means this voice is ready.
       if (warmedVoice === options.voice) {
         window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice: options.voice, state: 'ready' } }));
@@ -275,7 +272,6 @@ export function createWebSpeech(): SpeechAdapter {
     },
     stop(options?: { preserveUnlock?: boolean }) {
       generation += 1;
-      synthesizer.cancel();
       // The chapter was not loaded in the click, so a silent play() is holding
       // the gesture open. Pausing it here drops Chrome Android autoplay.
       if (options?.preserveUnlock && gestureUnlock && !hasVerse) {
@@ -287,27 +283,15 @@ export function createWebSpeech(): SpeechAdapter {
       audio.loop = false;
       clearMedia();
     },
-    // Fetch the voice model + initialise the WASM engine ahead of the first play,
-    // so pressing Read aloud is instant. Synthesises one short utterance and
-    // throws the audio away — no playback, so it needs no user gesture.
+    // Recordings stream per chapter; only the manifest is worth fetching ahead.
     prewarm(voice: string) {
       if (!voice || warmedVoice === voice) return;
       warmedVoice = voice;
       window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'preparing' } }));
-      if (recordedGender(voice)) {
-        // Recordings stream per chapter; only the manifest is worth fetching ahead.
-        // The narrator is usable either way, because Piper covers what has no recording.
-        void recorded.prewarm().finally(() => {
-          if (warmedVoice === voice) window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'ready' } }));
-        });
-        return;
-      }
-      void synthesizer.synthesize('Amen.', voice, () => warmedVoice === voice).then((file) => {
-        if (file && warmedVoice === voice) window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'ready' } }));
-      }).catch(() => {
+      void recorded.prewarm().then((available) => {
         if (warmedVoice !== voice) return;
-        warmedVoice = null;
-        window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'unavailable' } }));
+        if (!available) warmedVoice = null;
+        window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: available ? 'ready' : 'unavailable' } }));
       });
     },
     // Play silence on the persistent element during a user gesture so later
@@ -347,7 +331,6 @@ export function createWebSpeech(): SpeechAdapter {
       audio.loop = false;
       clearMedia();
       warmedVoice = null;
-      synthesizer.dispose();
       recorded.clear();
     },
   };

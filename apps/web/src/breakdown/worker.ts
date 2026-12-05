@@ -5,13 +5,13 @@
 import { env, pipeline, type Text2TextGenerationPipeline } from '@huggingface/transformers';
 import { MODEL_ID } from './model';
 
-// Models come from the Hugging Face CDN, the same way Piper fetches its voices;
+// Models come from the Hugging Face CDN;
 // the coi-serviceworker stamps CORP onto those responses so they satisfy the
 // page's cross-origin isolation. Local model files are not bundled.
 env.allowLocalModels = false;
 env.useBrowserCache = true;
-// The ONNX runtime's wasm is served from our own origin — it is already in
-// public/onnx for Piper, so this avoids a second CDN in the critical path. The
+// The ONNX runtime's wasm is served from our own origin (public/ort), so this
+// avoids a second CDN in the critical path. The
 // exact base path arrives with the load message, since GitHub Pages serves the
 // app under a subdirectory.
 if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = 1;
@@ -38,8 +38,8 @@ async function load(base: string) {
   loading = (async () => {
     try {
       if (env.backends?.onnx?.wasm) {
-        // public/ort, not public/onnx: that one is Piper's and has no .mjs
-        // loaders, which leaves session creation hanging with no error.
+        // public/ort carries the .mjs loaders beside the .wasm; without them
+        // session creation hangs with no error.
         env.backends.onnx.wasm.wasmPaths = new URL(`${base}ort/`, self.location.origin).href;
       }
       generator = await pipeline('text2text-generation', MODEL_ID, {
