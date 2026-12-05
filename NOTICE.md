@@ -24,6 +24,20 @@ Bible texts are the public-domain translations already used by the app
 Attribution for CC-BY-4.0: Vietnamese narration is derived from the Piper
 voice "vi_VN-vais1000-medium", trained on the VAIS-1000 corpus.
 
+# Third-party notices: live narration
+
+Verses without a recording are read live in the browser.
+
+| Component | Use | License |
+|---|---|---|
+| Kokoro-82M v1.0 (hexgrad), ONNX build `onnx-community/Kokoro-82M-v1.0-ONNX` | English, Spanish and French speech, downloaded on first use | Apache-2.0 |
+| kokoro-js (Xenova) | Runs Kokoro in the browser | Apache-2.0 |
+| phonemizer (npm), bundling an English-only eSpeak NG | English text to phonemes inside kokoro-js | Apache-2.0 wrapper; eSpeak NG is GPL-3.0 |
+| espeak-ng (npm), full eSpeak NG compiled to WebAssembly | Spanish and French text to phonemes for Kokoro, downloaded on first use | GPL-3.0-or-later |
+| Transformers.js / ONNX Runtime Web | Model runtime | Apache-2.0 / MIT |
+
+Chinese and Vietnamese are read by the browser's own speech engine; nothing is shipped for them.
+
 <!--
   CONSENT OUTSTANDING: the two reference speakers whose voices the narrators
   are cloned from have not yet given documented consent for this use. Do not

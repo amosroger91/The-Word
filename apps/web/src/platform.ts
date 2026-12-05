@@ -1,5 +1,7 @@
+import { createKokoroSynthesizer } from './kokoroSpeech';
 import { createBrowserRecordedSynthesizer } from './recordedSpeech';
-import { recordedGender } from '@the-word/core';
+import { liveVoiceFor, recordedGender } from '@the-word/core';
+import type { RecordedGender } from '@the-word/core';
 import type { ClipboardAdapter, KeyValueStore, SpeakOptions, SpeechAdapter, SpeechRef } from '@the-word/core';
 
 export const webStorage: KeyValueStore = {
@@ -26,22 +28,74 @@ export const webClipboard: ClipboardAdapter = {
 // Tiny silent WAV used to unlock playback during a user gesture (Join / arm).
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-// Only the recorded narrators speak: each verse is cut from the chapter's
-// recording as a wav blob and played through an Audio element.
+// The recorded narrators play the chapter recording, cut per verse into a wav
+// blob. Anything without a recording is read live: Kokoro for en/es/fr (a wav
+// blob, same playback path), the browser's own speech engine for zh/vi.
 export function createWebSpeech(): SpeechAdapter {
   const recorded = createBrowserRecordedSynthesizer();
+  const kokoro = createKokoroSynthesizer();
+  let fallbackNoticeShown = false;
 
-  // A blob to play, 'skip' for a verse the chapter's recording leaves out, or
-  // null when the verse was superseded while it loaded.
-  async function narrate(options: SpeakOptions, ref: SpeechRef | undefined, isCurrent: () => boolean): Promise<Blob | 'skip' | null> {
+  type Narration = Blob | { browser: string; gender: RecordedGender } | null;
+
+  async function narrate(text: string, options: SpeakOptions, ref: SpeechRef | undefined, isCurrent: () => boolean): Promise<Narration> {
     const gender = recordedGender(options.voice) ?? 'male';
-    if (!ref) throw speechFailure('speechNotRecorded', 'This passage has no recording yet.');
-    const file = await recorded.synthesize(ref, gender, isCurrent).catch(() => null);
-    if (file || !isCurrent()) return file;
-    if (await recorded.missingVerse(ref, gender)) return isCurrent() ? 'skip' : null;
-    if (!isCurrent()) return null;
-    if (await recorded.has(ref, gender)) throw speechFailure('speechCouldNotPlay', 'This verse could not play. Press Resume to retry it.');
-    throw speechFailure('speechNotRecorded', 'This chapter has no recording yet.');
+    if (ref) {
+      const file = await recorded.synthesize(ref, gender, isCurrent).catch(() => null);
+      if (file || !isCurrent()) return file;
+    }
+    if (!fallbackNoticeShown) {
+      fallbackNoticeShown = true;
+      window.dispatchEvent(new CustomEvent('word-voice-fallback', { detail: { voice: options.voice, language: options.language } }));
+    }
+    const live = liveVoiceFor(options.language, gender);
+    if (live.engine === 'browser') return { browser: live.locale, gender };
+    return kokoro.synthesize(text, live.voice, isCurrent);
+  }
+
+  function browserVoice(locale: string) {
+    const voices = window.speechSynthesis?.getVoices?.() ?? [];
+    const lang = locale.toLowerCase();
+    return voices.find((v) => v.lang.toLowerCase().replace('_', '-') === lang)
+      ?? voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2)))
+      ?? null;
+  }
+
+  function speakBrowser(text: string, locale: string, started: number): Promise<'ended' | 'stopped'> {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      return Promise.reject(speechFailure('speechDeviceFailed', 'This browser has no built-in voice for this language.'));
+    }
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = locale;
+    utterance.rate = rate;
+    utterance.volume = volume;
+    const voice = browserVoice(locale);
+    if (voice) utterance.voice = voice;
+    hasVerse = true;
+    pausedByUser = false;
+    browserActive = true;
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (result: 'ended' | 'stopped', error?: Error) => {
+        if (settled) return;
+        settled = true;
+        browserActive = false;
+        hasVerse = false;
+        cancelPlayback = null;
+        resumePlayback = null;
+        if (error) reject(error); else resolve(result);
+      };
+      cancelPlayback = () => { synth.cancel(); finish('stopped'); };
+      resumePlayback = () => synth.resume();
+      utterance.onend = () => finish(started === generation ? 'ended' : 'stopped');
+      utterance.onerror = (event) => {
+        if (started !== generation || event.error === 'canceled' || event.error === 'interrupted') finish('stopped');
+        else finish('stopped', speechFailure('speechDeviceFailed', 'The built-in voice could not read this verse.'));
+      };
+      synth.speak(utterance);
+    });
   }
   // One persistent element so a Join-click unlock() covers later verse playback
   // (Safari in particular will not autoplay a brand-new Audio() after the gesture).
@@ -62,6 +116,8 @@ export function createWebSpeech(): SpeechAdapter {
   let resumePlayback: (() => void) | null = null;
   // True while the silent gesture clip is looping. A later speak() must not pause it.
   let gestureUnlock = false;
+  // True while the browser's own speech engine is reading a verse.
+  let browserActive = false;
 
   function speechFailure(code: string, message: string) {
     const error = new Error(message);
@@ -112,9 +168,9 @@ export function createWebSpeech(): SpeechAdapter {
   return {
     async speak(text: string, options: SpeakOptions, ref?: SpeechRef) {
       const started = generation;
-      let file: Blob | 'skip' | null;
+      let file: Narration;
       try {
-        file = await narrate(options, ref, () => started === generation);
+        file = await narrate(text, options, ref, () => started === generation);
       } catch (error) {
         if (started !== generation) return 'stopped';
         gestureUnlock = false;
@@ -123,7 +179,12 @@ export function createWebSpeech(): SpeechAdapter {
         throw error;
       }
       if (!file || started !== generation) return 'stopped';
-      if (file === 'skip') return 'ended';
+      if ('browser' in file) {
+        gestureUnlock = false;
+        audio.loop = false;
+        releaseElement();
+        return speakBrowser(text, file.browser, started);
+      }
       // Stop cancels an in-flight warm-up. A finished verse means this voice is ready.
       if (warmedVoice === options.voice) {
         window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice: options.voice, state: 'ready' } }));
@@ -261,6 +322,7 @@ export function createWebSpeech(): SpeechAdapter {
     pause() {
       if (!hasVerse) return false;
       pausedByUser = true;
+      if (browserActive) { window.speechSynthesis?.pause(); return true; }
       audio.pause();
       return true;
     },
@@ -272,6 +334,7 @@ export function createWebSpeech(): SpeechAdapter {
     },
     stop(options?: { preserveUnlock?: boolean }) {
       generation += 1;
+      kokoro.cancel();
       // The chapter was not loaded in the click, so a silent play() is holding
       // the gesture open. Pausing it here drops Chrome Android autoplay.
       if (options?.preserveUnlock && gestureUnlock && !hasVerse) {
@@ -288,10 +351,9 @@ export function createWebSpeech(): SpeechAdapter {
       if (!voice || warmedVoice === voice) return;
       warmedVoice = voice;
       window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'preparing' } }));
-      void recorded.prewarm().then((available) => {
-        if (warmedVoice !== voice) return;
-        if (!available) warmedVoice = null;
-        window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: available ? 'ready' : 'unavailable' } }));
+      // The narrator is usable either way: a live voice reads what has no recording.
+      void recorded.prewarm().finally(() => {
+        if (warmedVoice === voice) window.dispatchEvent(new CustomEvent('word-voice-state', { detail: { voice, state: 'ready' } }));
       });
     },
     // Play silence on the persistent element during a user gesture so later
@@ -331,6 +393,7 @@ export function createWebSpeech(): SpeechAdapter {
       audio.loop = false;
       clearMedia();
       warmedVoice = null;
+      kokoro.dispose();
       recorded.clear();
     },
   };

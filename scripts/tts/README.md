@@ -41,7 +41,7 @@ The app looks for audio at `VITE_RECORDED_AUDIO_BASE` (for the dataset:
 `https://huggingface.co/datasets/amosroger91/the-word-audio/resolve/main/`), then
 at its own `audio/` folder. Hugging Face resolve URLs send CORS headers;
 GitHub release assets do not, so they cannot be used as a host. Chapters
-without a recording are read by the language's Piper voice.
+without a recording are read live (Kokoro for en/es/fr, the browser voice for zh/vi).
 
 Seed-VC conversion is slow on CPU (real-time factor about 8–10 at 25 steps).
 The full Bible needs a GPU.

@@ -42,7 +42,7 @@ async function load(base: string) {
         // session creation hangs with no error.
         env.backends.onnx.wasm.wasmPaths = new URL(`${base}ort/`, self.location.origin).href;
       }
-      generator = await pipeline('text2text-generation', MODEL_ID, {
+      generator = await (pipeline as (task: string, model: string, options: object) => Promise<unknown>)('text2text-generation', MODEL_ID, {
         dtype: 'q8',
         progress_callback: (item: { status?: string; loaded?: number; total?: number; progress?: number }) => {
           post({

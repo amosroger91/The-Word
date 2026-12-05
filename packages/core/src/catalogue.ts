@@ -49,7 +49,7 @@ export interface SpeechVoice {
   language: Language;
   // BCP-47 tag handed to the platform speech engine.
   locale: string;
-  // 'recorded' voices play pre-rendered chapter audio. Chapters with no recording are not narrated.
+  // 'recorded' voices play pre-rendered chapter audio and fall back to a live voice for anything that has no recording.
   kind?: 'synthesized' | 'recorded';
 }
 
@@ -77,6 +77,20 @@ export const speechVoices: SpeechVoice[] = (Object.keys(recordedNames) as Langua
   { id: recordedVoiceIds.male, name: recordedNames[language].male, language, locale: recordedNames[language].locale, kind: 'recorded' },
   { id: recordedVoiceIds.female, name: recordedNames[language].female, language, locale: recordedNames[language].locale, kind: 'recorded' },
 ]);
+
+// The live voice for anything without a recording: Kokoro for en/es/fr, the browser's own voice otherwise.
+const kokoroVoices: Partial<Record<Language, Record<RecordedGender, string>>> = {
+  en: { female: 'af_heart', male: 'am_michael' },
+  es: { female: 'ef_dora', male: 'em_alex' },
+  fr: { female: 'ff_siwis', male: 'ff_siwis' },
+};
+
+export type LiveVoice = { engine: 'kokoro'; voice: string } | { engine: 'browser'; locale: string };
+
+export function liveVoiceFor(language: Language, gender: RecordedGender): LiveVoice {
+  const kokoro = kokoroVoices[language]?.[gender];
+  return kokoro ? { engine: 'kokoro', voice: kokoro } : { engine: 'browser', locale: recordedNames[language].locale };
+}
 
 export function voicesFor(language: Language) {
   const available = speechVoices.filter((voice) => voice.language === language);
