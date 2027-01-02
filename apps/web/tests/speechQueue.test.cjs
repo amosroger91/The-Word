@@ -14,11 +14,13 @@ function loadModule(file){
   return exported;
 }
 const i18n=loadModule(path.join(__dirname,'../../../packages/core/src/i18n.ts'));
+const speechRetry=loadModule(path.join(__dirname,'../../../packages/core/src/speechRetry.ts'));
 function setup(){
   const pending=[],exports={};let completions=0;
   const adapter={speak(text){return new Promise((resolve,reject)=>pending.push({text,resolve,reject}));},stop(){},dispose(){},pause(){return false;},resume(){return false;},setRate(){},setVolume(){}};
   const runner=hooks(()=>exports.useSpeech(adapter,{voice:'test',rate:1,volume:1,language:'en'},()=>completions++));
-  vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../../../packages/core/src/useSpeech.ts'),'utf8'),compileOpts).outputText,{exports,require:(id)=>id==='./i18n'?i18n:runner.react,Error});
+  const modules={react:runner.react,'./i18n':i18n,'./speechRetry':speechRetry};
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../../../packages/core/src/useSpeech.ts'),'utf8'),compileOpts).outputText,{exports,require:(id)=>{if(!(id in modules))throw new Error(`Unexpected import: ${id}`);return modules[id];},Error});
   return {runner,adapter,pending,get current(){return runner.flush();},get completions(){return completions;}};
 }
 test('an unexpected stopped result becomes resumable and never skips the verse',async()=>{
@@ -60,6 +62,10 @@ test('stop clears the Resume banner and the autoplay gate',async()=>{
     h.current.speak(chunks);
     const stalled=new Error('slow');stalled.code='speechStalled';
     h.pending[1].reject(stalled);await tick();
+    assert.equal(h.current.state,'speaking','a stalled verse is replayed once on its own');
+    assert.equal(h.pending[2].text,'First verse');
+    h.pending[2].reject(stalled);await tick();
+    assert.equal(h.current.state,'paused');
     assert.equal(h.current.error,i18n.strings.en.speechStalled);
     h.current.stop();
     assert.equal(h.current.state,'idle');
