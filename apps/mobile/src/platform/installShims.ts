@@ -3,6 +3,9 @@
 // stand-in on globalThis. hydrateStorage fills that same object from
 // AsyncStorage before the web modules are imported.
 
+import { getRandomValues } from 'expo-crypto';
+import { Utf8TextDecoder } from './textDecoder';
+
 type Memory = Record<string, string>;
 
 const localMemory: Memory = {};
@@ -64,9 +67,17 @@ type LooseGlobal = {
   };
   history?: { replaceState: () => void; pushState: () => void; state: null };
   File?: typeof File;
+  TextDecoder?: unknown;
+  crypto?: { getRandomValues?: unknown };
 };
 
 const root = globalThis as unknown as LooseGlobal;
+
+if (typeof root.TextDecoder === 'undefined') root.TextDecoder = Utf8TextDecoder;
+// Account keys and encryption need a secure generator. Hermes has none, so this
+// uses Android's SecureRandom through expo-crypto.
+if (!root.crypto) root.crypto = {};
+if (typeof root.crypto.getRandomValues !== 'function') root.crypto.getRandomValues = getRandomValues;
 
 const local = storage(localMemory, () => persistLocal);
 const session = storage(sessionMemory, () => persistSession);

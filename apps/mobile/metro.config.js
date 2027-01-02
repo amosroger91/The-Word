@@ -22,4 +22,12 @@ config.resolver.extraNodeModules = {
   'react-native': path.join(appNodeModules, 'react-native'),
 };
 
+// extraNodeModules is only a fallback, so a file under apps/web would still find
+// the React in apps/web/node_modules first. Resolve React as if the app asked.
+const appOrigin = path.join(projectRoot, 'App.tsx');
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const shared = /^(react|react-native)(\/|$)/.test(moduleName);
+  return context.resolveRequest(shared ? { ...context, originModulePath: appOrigin } : context, moduleName, platform);
+};
+
 module.exports = config;

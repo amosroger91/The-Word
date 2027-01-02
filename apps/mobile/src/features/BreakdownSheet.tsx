@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { localBible } from '@the-word/bible';
 import { buildBreakdown, type VerseBreakdown } from '@the-word/bible';
@@ -24,8 +24,12 @@ export function BreakdownSheet({ app, onClose, onOpenVerse }: { app: WordApp; on
   const [questions, setQuestions] = useState<string[]>([]);
   const [rejected, setRejected] = useState<string[]>([]);
   const stored = loadModelState();
-  const [enabled, setEnabled] = useState(stored.enabled !== false);
-  const [model, setModel] = useState<ModelState>({ phase: stored.enabled === false ? 'off' : 'idle', progress: 0, loaded: 0, total: 0 });
+  // Opt-in: the host page downloads code and a model, so it is never mounted
+  // until the reader accepts the prompt. Older versions turned this on without
+  // asking, so their saved `enabled` does not count as consent.
+  const accepted = stored.enabled === true && stored.downloadConsent === true;
+  const [enabled, setEnabled] = useState(accepted);
+  const [model, setModel] = useState<ModelState>({ phase: accepted ? 'idle' : 'off', progress: 0, loaded: 0, total: 0 });
   const webRef = useRef<WebView>(null);
   const waiters = useRef(new Map<number, { resolve: (text: string) => void; reject: (error: Error) => void }>());
   const nextId = useRef(1);
@@ -128,6 +132,26 @@ export function BreakdownSheet({ app, onClose, onOpenVerse }: { app: WordApp; on
     }
   }
 
+  function turnModelOff() {
+    saveModelState({ enabled: false });
+    setEnabled(false);
+    setModel({ phase: 'off', progress: 0, loaded: 0, total: 0 });
+  }
+
+  function askToDownloadModel() {
+    Alert.alert(label.breakdownConsentTitle, label.breakdownConsentBody, [
+      { text: label.breakdownConsentDecline, style: 'cancel' },
+      {
+        text: label.breakdownConsentAccept,
+        onPress: () => {
+          saveModelState({ enabled: true, downloadConsent: true });
+          setEnabled(true);
+          setModel({ phase: 'checking', progress: 0, loaded: 0, total: 0 });
+        },
+      },
+    ], { cancelable: true });
+  }
+
   const modelLine = model.phase === 'ready'
     ? label.breakdownModelReady
     : model.phase === 'off'
@@ -181,13 +205,8 @@ export function BreakdownSheet({ app, onClose, onOpenVerse }: { app: WordApp; on
           {data.sourceWarnings.map((warning) => <Text key={warning} style={styles.muted}>{warning}</Text>)}
           <Button
             styles={styles}
-            text={enabled ? label.breakdownModelOff : label.breakdownEnableModel}
-            onPress={() => {
-              const next = !enabled;
-              setEnabled(next);
-              saveModelState({ enabled: next });
-              setModel({ phase: next ? 'checking' : 'off', progress: 0, loaded: 0, total: 0 });
-            }}
+            text={enabled ? label.breakdownDisableModel : label.breakdownEnableModel}
+            onPress={enabled ? turnModelOff : askToDownloadModel}
           />
         </View>
       ) : null}

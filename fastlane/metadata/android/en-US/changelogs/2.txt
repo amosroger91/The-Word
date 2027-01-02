@@ -1,0 +1,3 @@
+* Fixed a crash when the app starts.
+* The study question model in verse breakdown is now off until you agree to download it.
+* Fonts are pinned and checked when the app is built.

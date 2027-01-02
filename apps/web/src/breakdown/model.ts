@@ -36,6 +36,8 @@ export interface StoredModelState {
   cachedAt?: string;
   /** The reader's choice. Absent means "not asked yet". */
   enabled?: boolean;
+  /** Android only: the reader accepted the download prompt for this version. */
+  downloadConsent?: boolean;
 }
 
 export function loadModelState(): StoredModelState {

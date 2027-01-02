@@ -189,6 +189,11 @@ export interface Strings {
   breakdownModelOff: string;
   breakdownModelUnavailable: string;
   breakdownEnableModel: string;
+  breakdownDisableModel: string;
+  breakdownConsentTitle: string;
+  breakdownConsentBody: string;
+  breakdownConsentAccept: string;
+  breakdownConsentDecline: string;
   breakItDown: string;
   breakdownPickVerse: string;
   breakdownWorking: string;
@@ -529,6 +534,11 @@ export const strings: Record<Language, Strings> = {
     breakdownModelOff: 'Plain-English wording is off. Everything above works without it.',
     breakdownModelUnavailable: 'Plain-English wording is unavailable offline. Everything above still works.',
     breakdownEnableModel: 'Turn on plain-English wording',
+    breakdownDisableModel: 'Turn off plain-English wording',
+    breakdownConsentTitle: 'Download the question model?',
+    breakdownConsentBody: 'This is optional. If you download it, the app gets about 120 MB from cdn.jsdelivr.net and huggingface.co: program code and a small language model (LaMini-Flan-T5-77M). These files are not part of the app and have not been checked by the store you installed it from, such as F-Droid. The model’s license (CC BY-NC 4.0) does not allow commercial use. It runs on this device, and your verses are not sent anywhere. Everything else works without it.',
+    breakdownConsentAccept: 'Download',
+    breakdownConsentDecline: 'Don’t download',
     breakItDown: 'Break this down',
     breakdownPickVerse: 'Choose a verse to break down.',
     breakdownWorking: 'Reading the sources…',
@@ -844,6 +854,11 @@ export const strings: Record<Language, Strings> = {
     breakdownModelOff: 'La redacción sencilla está desactivada. Todo lo anterior funciona sin ella.',
     breakdownModelUnavailable: 'La redacción sencilla no está disponible sin conexión. Todo lo anterior sigue funcionando.',
     breakdownEnableModel: 'Activar la redacción sencilla',
+    breakdownDisableModel: 'Desactivar la redacción sencilla',
+    breakdownConsentTitle: '¿Descargar el modelo de preguntas?',
+    breakdownConsentBody: 'Es opcional. Si lo descargas, la aplicación obtiene unos 120 MB de cdn.jsdelivr.net y huggingface.co: código de programa y un pequeño modelo de lenguaje (LaMini-Flan-T5-77M). Estos archivos no forman parte de la aplicación y no los ha revisado la tienda desde la que la instalaste, como F-Droid. La licencia del modelo (CC BY-NC 4.0) no permite el uso comercial. Se ejecuta en este dispositivo y tus versículos no se envían a ningún sitio. Todo lo demás funciona sin él.',
+    breakdownConsentAccept: 'Descargar',
+    breakdownConsentDecline: 'No descargar',
     breakItDown: 'Analizar este versículo',
     breakdownPickVerse: 'Elige un versículo para analizar.',
     breakdownWorking: 'Leyendo las fuentes…',
@@ -1159,6 +1174,11 @@ export const strings: Record<Language, Strings> = {
     breakdownModelOff: 'La formulation simple est désactivée. Tout ce qui précède fonctionne sans elle.',
     breakdownModelUnavailable: 'La formulation simple est indisponible hors ligne. Tout ce qui précède fonctionne toujours.',
     breakdownEnableModel: 'Activer la formulation simple',
+    breakdownDisableModel: 'Désactiver la formulation simple',
+    breakdownConsentTitle: 'Télécharger le modèle de questions ?',
+    breakdownConsentBody: 'C’est facultatif. Si vous le téléchargez, l’application récupère environ 120 Mo depuis cdn.jsdelivr.net et huggingface.co : du code et un petit modèle de langage (LaMini-Flan-T5-77M). Ces fichiers ne font pas partie de l’application et n’ont pas été vérifiés par la boutique d’où elle vient, comme F-Droid. La licence du modèle (CC BY-NC 4.0) interdit l’usage commercial. Il s’exécute sur cet appareil et vos versets ne sont envoyés nulle part. Tout le reste fonctionne sans lui.',
+    breakdownConsentAccept: 'Télécharger',
+    breakdownConsentDecline: 'Ne pas télécharger',
     breakItDown: 'Décomposer ce verset',
     breakdownPickVerse: 'Choisissez un verset à décomposer.',
     breakdownWorking: 'Lecture des sources…',
@@ -1474,6 +1494,11 @@ export const strings: Record<Language, Strings> = {
     breakdownModelOff: '白话措辞已关闭。以上内容不依赖它。',
     breakdownModelUnavailable: '离线时无法使用白话措辞。以上内容仍然可用。',
     breakdownEnableModel: '开启白话措辞',
+    breakdownDisableModel: '关闭白话措辞',
+    breakdownConsentTitle: '下载提问模型？',
+    breakdownConsentBody: '此功能为可选。如果下载，应用会从 cdn.jsdelivr.net 和 huggingface.co 获取约 120 MB 的内容：程序代码和一个小型语言模型（LaMini-Flan-T5-77M）。这些文件不属于本应用，也未经您安装本应用的商店（例如 F-Droid）检查。该模型的许可证（CC BY-NC 4.0）不允许商业用途。模型在本机运行，您的经文不会发送到任何地方。不下载也不影响其他功能。',
+    breakdownConsentAccept: '下载',
+    breakdownConsentDecline: '不下载',
     breakItDown: '拆解这节经文',
     breakdownPickVerse: '请选择要拆解的经文。',
     breakdownWorking: '正在读取来源…',
@@ -1789,6 +1814,11 @@ export const strings: Record<Language, Strings> = {
     breakdownModelOff: 'Diễn đạt dễ hiểu đang tắt. Mọi thứ ở trên vẫn hoạt động.',
     breakdownModelUnavailable: 'Không dùng được diễn đạt dễ hiểu khi ngoại tuyến. Mọi thứ ở trên vẫn hoạt động.',
     breakdownEnableModel: 'Bật diễn đạt dễ hiểu',
+    breakdownDisableModel: 'Tắt diễn đạt dễ hiểu',
+    breakdownConsentTitle: 'Tải mô hình đặt câu hỏi?',
+    breakdownConsentBody: 'Đây là tùy chọn. Nếu bạn tải, ứng dụng sẽ lấy khoảng 120 MB từ cdn.jsdelivr.net và huggingface.co: mã chương trình và một mô hình ngôn ngữ nhỏ (LaMini-Flan-T5-77M). Các tệp này không thuộc ứng dụng và chưa được cửa hàng nơi bạn cài ứng dụng, như F-Droid, kiểm tra. Giấy phép của mô hình (CC BY-NC 4.0) không cho phép dùng vào mục đích thương mại. Mô hình chạy trên thiết bị này và các câu Kinh Thánh của bạn không được gửi đi đâu. Mọi thứ khác vẫn hoạt động khi không có nó.',
+    breakdownConsentAccept: 'Tải xuống',
+    breakdownConsentDecline: 'Không tải',
     breakItDown: 'Phân tích câu này',
     breakdownPickVerse: 'Hãy chọn một câu để phân tích.',
     breakdownWorking: 'Đang đọc nguồn…',
